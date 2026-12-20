@@ -1,0 +1,547 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Soil Nutrition Monitor</title>
+<meta name="claude:search" content="A soil nutrition dashboard app. Enter readings for nitrogen, phosphorus, potassium, pH, moisture, electrical conductivity, organic matter and temperature, and see gauges showing whether each is deficient, optimal or excessive, plus crop-care recommendations. Looks like a farm-sensor control panel with earthy tones and circular dial gauges. Also called a soil health tracker or NPK meter.">
+<style>
+  /*
+    Layout: a top status strip (overall soil health) over a responsive grid of
+    parameter dial-cards; an input drawer lets the reading be edited live.
+  */
+  :root {
+    --bg: #f5f1e8;
+    --surface: #ffffff;
+    --surface-2: #ece4d3;
+    --ink: #2b2417;
+    --ink-dim: #6b6354;
+    --line: #ddd2ba;
+    --accent: #4a7c3f;
+    --accent-ink: #1f3a19;
+    --good: #4a7c3f;
+    --warn: #b8872b;
+    --bad: #b3482f;
+    --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+    --font-body: 'Inter', 'Segoe UI', sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17140f;
+      --surface: #221d15;
+      --surface-2: #2b251b;
+      --ink: #ece4d3;
+      --ink-dim: #a69a81;
+      --line: #3a3225;
+      --accent: #7ab86a;
+      --accent-ink: #bfe3b4;
+      --good: #7ab86a;
+      --warn: #d9a84e;
+      --bad: #e06a4d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17140f;
+    --surface: #221d15;
+    --surface-2: #2b251b;
+    --ink: #ece4d3;
+    --ink-dim: #a69a81;
+    --line: #3a3225;
+    --accent: #7ab86a;
+    --accent-ink: #bfe3b4;
+    --good: #7ab86a;
+    --warn: #d9a84e;
+    --bad: #e06a4d;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 2.5rem;
+  }
+  h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+  a { color: var(--accent); }
+
+  .hero {
+    margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 1.5rem calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 1.75rem);
+    padding-bottom: 1.5rem;
+    background: linear-gradient(165deg, var(--surface-2), var(--bg));
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    font-weight: 600;
+  }
+  .hero h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); margin-top: 0.3rem; }
+  .hero p { color: var(--ink-dim); max-width: 46ch; margin-top: 0.4rem; font-size: 0.92rem; }
+
+  .health-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+    min-width: 150px;
+  }
+  .health-badge .label { font-size: 0.72rem; color: var(--ink-dim); letter-spacing: 0.08em; text-transform: uppercase; }
+  .health-badge .value { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill-good { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+  .pill-warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+  .pill-bad { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+
+  main { max-width: 920px; margin: 0 auto; }
+
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 2rem 0 0.9rem; flex-wrap: wrap; }
+  .section-head h2 { font-size: 1.05rem; }
+  .section-head .hint { font-size: 0.82rem; color: var(--ink-dim); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.9rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.1rem 1.1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+  .card-top .name { font-weight: 600; font-size: 0.95rem; }
+  .card-top .unit { font-size: 0.74rem; color: var(--ink-dim); }
+
+  .dial-wrap { display: flex; align-items: center; gap: 0.9rem; }
+  .dial { flex-shrink: 0; }
+  .dial-read { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .dial-status { font-size: 0.78rem; margin-top: 0.25rem; }
+
+  .advice {
+    font-size: 0.82rem;
+    color: var(--ink-dim);
+    border-top: 1px dashed var(--line);
+    padding-top: 0.6rem;
+    line-height: 1.4;
+  }
+  .advice strong { color: var(--ink); font-weight: 600; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.1rem 1.2rem;
+    margin-top: 1rem;
+  }
+  .crop-select {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-top: 0.6rem;
+  }
+  .crop-select button {
+    font: inherit;
+    font-size: 0.82rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .crop-select button[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .recs { margin-top: 0.9rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .rec-row { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.86rem; }
+  .rec-row .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 0.4rem; flex-shrink: 0; }
+
+  .log-btn {
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.86rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  .log-btn:active { transform: translateY(1px); }
+
+  .chart-wrap { margin-top: 0.7rem; overflow-x: auto; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; min-width: 420px; }
+  .legend { display: flex; gap: 1.1rem; flex-wrap: wrap; margin-top: 0.7rem; font-size: 0.78rem; color: var(--ink-dim); }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-band { width: 16px; height: 8px; border-radius: 4px; flex-shrink: 0; background: color-mix(in srgb, var(--good) 30%, var(--surface-2)); }
+
+  .history { margin-top: 0.9rem; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.82rem; min-width: 480px; }
+  th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--ink-dim); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .empty-log { font-size: 0.84rem; color: var(--ink-dim); padding: 0.6rem 0; }
+
+  footer { margin-top: 2.2rem; text-align: center; font-size: 0.76rem; color: var(--ink-dim); }
+</style>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">Field sample · Plot A</div>
+      <h1>Soil Nutrition Monitor</h1>
+      <p>Each reading from the latest soil test, compared against the healthy range for your crop.</p>
+    </div>
+    <div class="health-badge">
+      <div class="label">Overall health</div>
+      <div class="value" id="overallValue">—</div>
+      <span class="pill" id="overallPill"></span>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="section-head">
+    <h2>Soil parameters</h2>
+    <span class="hint">Current reading for each parameter</span>
+  </div>
+  <div class="grid" id="paramGrid"></div>
+
+  <div class="panel">
+    <h2 style="font-size:1.05rem">Parameter comparison</h2>
+    <p style="font-size:0.84rem;color:var(--ink-dim);margin-top:0.3rem">Every parameter on one scale, with the healthy band for your crop shaded behind it.</p>
+    <div class="chart-wrap" id="chartWrap"></div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-band"></span> Healthy band</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--good)"></span> Optimal</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--warn)"></span> Watch</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--bad)"></span> Deficient / excess</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 style="font-size:1.05rem">Crop target</h2>
+    <p style="font-size:0.84rem;color:var(--ink-dim);margin-top:0.3rem">Recommendations are tuned to the ideal range for the selected crop.</p>
+    <div class="crop-select" id="cropSelect"></div>
+
+    <div class="recs" id="recList"></div>
+  </div>
+
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+      <div>
+        <h2 style="font-size:1.05rem">Reading log</h2>
+        <p style="font-size:0.84rem;color:var(--ink-dim);margin-top:0.3rem">Saved on this device only — log a reading to track it over time.</p>
+      </div>
+      <button class="log-btn" id="logBtn">Log this reading</button>
+    </div>
+    <div class="history" id="historyWrap"></div>
+  </div>
+
+  <footer>Ranges reflect general agronomic guidance and vary by soil type, region and lab method — confirm with a local extension service for critical decisions.</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- Parameter definitions ------------------------------------------
+  // range: absolute slider bounds. ideal: [low, high] healthy band (crop-specific below).
+  var PARAMS = [
+    { key: "n",    name: "Nitrogen (N)",        unit: "mg/kg", min: 0,   max: 400, step: 1,   default: 180 },
+    { key: "p",    name: "Phosphorus (P)",      unit: "mg/kg", min: 0,   max: 150, step: 1,   default: 45  },
+    { key: "k",    name: "Potassium (K)",       unit: "mg/kg", min: 0,   max: 400, step: 1,   default: 210 },
+    { key: "ph",   name: "pH",                  unit: "",      min: 3,   max: 10,  step: 0.1, default: 6.5 },
+    { key: "moist",name: "Moisture",            unit: "%",     min: 0,   max: 100, step: 1,   default: 42  },
+    { key: "ec",   name: "Electrical conductivity", unit: "dS/m", min: 0, max: 4,  step: 0.05, default: 1.1 },
+    { key: "om",   name: "Organic matter",      unit: "%",     min: 0,   max: 10,  step: 0.1, default: 3.2 },
+    { key: "temp", name: "Soil temperature",    unit: "°C",    min: -5,  max: 45,  step: 1,   default: 21  }
+  ];
+
+  // Ideal bands per crop. [lowOk, highOk] — inside = optimal; near edges = watch; far outside = deficient/excess.
+  var CROPS = {
+    general: { label: "General / mixed",  n: [120,220], p: [25,60],  k: [150,280], ph: [6.0,7.0], moist: [30,55], ec: [0.2,1.2], om: [2.5,5] },
+    rice:    { label: "Rice",             n: [150,260], p: [20,45],  k: [120,220], ph: [5.5,6.5], moist: [60,90], ec: [0.2,1.5], om: [2.0,4] },
+    wheat:   { label: "Wheat",            n: [160,250], p: [25,55],  k: [140,240], ph: [6.0,7.5], moist: [25,45], ec: [0.2,1.0], om: [2.0,4] },
+    tomato:  { label: "Tomato",           n: [140,220], p: [40,80],  k: [200,320], ph: [6.0,6.8], moist: [35,55], ec: [0.3,1.6], om: [3.0,6] },
+    cotton:  { label: "Cotton",           n: [100,200], p: [20,50],  k: [150,260], ph: [5.8,7.5], moist: [25,45], ec: [0.2,1.8], om: [1.5,3.5] }
+  };
+  var TEMP_IDEAL = [15, 28]; // crop-agnostic comfortable soil-temp band for most row crops
+
+  var state = { crop: "general" };
+  PARAMS.forEach(function (p) { state[p.key] = p.default; });
+
+  var STORAGE_KEY = "soil-monitor-log-v1";
+
+  // ---- Helpers -----------------------------------------------------------
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function idealFor(key) {
+    if (key === "temp") return TEMP_IDEAL;
+    var c = CROPS[state.crop];
+    return c[key] || null;
+  }
+
+  // status: 0 good, 1 watch, 2 bad
+  function statusFor(key, value) {
+    var ideal = idealFor(key);
+    if (!ideal) return { level: 0, label: "Optimal" };
+    var lo = ideal[0], hi = ideal[1];
+    var span = hi - lo;
+    var watchLo = lo - span * 0.35, watchHi = hi + span * 0.35;
+    if (value >= lo && value <= hi) return { level: 0, label: "Optimal" };
+    if (value >= watchLo && value <= watchHi) {
+      return { level: 1, label: value < lo ? "Slightly low" : "Slightly high" };
+    }
+    return { level: 2, label: value < lo ? "Deficient" : "Excess" };
+  }
+
+  function colorFor(level) {
+    return level === 0 ? "var(--good)" : level === 1 ? "var(--warn)" : "var(--bad)";
+  }
+
+  function fmt(v, step) {
+    var decimals = (String(step).split(".")[1] || "").length;
+    return decimals ? v.toFixed(decimals) : String(Math.round(v));
+  }
+
+  // ---- Dial SVG ------------------------------------------------------
+  function dialSVG(fracRaw, color, id) {
+    var frac = clamp(fracRaw, 0, 1);
+    var r = 30, cx = 36, cy = 36;
+    var circumference = 2 * Math.PI * r;
+    var arcLen = circumference * 0.75; // 270-degree dial
+    var dash = arcLen * frac;
+    return (
+      '<svg class="dial" width="72" height="72" viewBox="0 0 72 72" role="img" aria-label="gauge">' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--surface-2)" stroke-width="7" ' +
+        'stroke-dasharray="' + arcLen + ' ' + circumference + '" stroke-dashoffset="0" ' +
+        'transform="rotate(135 ' + cx + ' ' + cy + ')" stroke-linecap="round"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="7" ' +
+        'stroke-dasharray="' + dash + ' ' + circumference + '" stroke-dashoffset="0" ' +
+        'transform="rotate(135 ' + cx + ' ' + cy + ')" stroke-linecap="round"/>' +
+      '</svg>'
+    );
+  }
+
+  // ---- Advice text ------------------------------------------------------
+  function adviceFor(key, status) {
+    var map = {
+      n: { 2: { low: "Add a nitrogen-rich amendment such as urea or compost; nitrogen drives leafy growth.", high: "Hold off on nitrogen inputs — excess can delay fruiting and increase pest pressure." },
+           1: { low: "Nitrogen is trending low; a light top-dress before the next growth stage should help.", high: "Nitrogen is a bit high; skip the next scheduled feed." } },
+      p: { 2: { low: "Work in rock phosphate or bone meal; low phosphorus slows root and flower development.", high: "Phosphorus is high — avoid phosphate fertilizers, which can lock out zinc and iron." },
+           1: { low: "Phosphorus is a little low for strong root development; consider a starter fertilizer.", high: "Phosphorus is slightly elevated; monitor before adding more." } },
+      k: { 2: { low: "Add potassium sulfate or wood ash; low potassium weakens stems and reduces drought tolerance.", high: "Potassium is high, which can suppress magnesium uptake — watch for interveinal yellowing." },
+           1: { low: "Potassium is trailing off; a light feed will support fruiting and disease resistance.", high: "Potassium is slightly high; no action needed yet." } },
+      ph: { 2: { low: "Soil is quite acidic — apply agricultural lime and retest in a few weeks.", high: "Soil is quite alkaline — work in elemental sulfur or acidifying organic matter." },
+            1: { low: "pH is a touch low; a small lime application will nudge it toward the ideal band.", high: "pH is a touch high; composted pine bark or sulfur can help over time." } },
+      moist: { 2: { low: "Soil is dry — irrigate soon, especially before nutrient uptake or germination.", high: "Soil is waterlogged — improve drainage to avoid root rot." },
+               1: { low: "Moisture is on the low side; plan an irrigation cycle soon.", high: "Moisture is a little high; hold off on watering." } },
+      ec: { 2: { low: "Salinity is very low, which is rarely harmful but may mean few nutrients are available — check fertility.", high: "Salinity is high — leach the soil with fresh water and reduce fertilizer concentration." },
+            1: { low: "EC is on the low side; nutrient levels may need a boost.", high: "EC is creeping up; dilute future feeds and monitor." } },
+      om: { 2: { low: "Organic matter is low — add compost or cover crop residue to rebuild soil structure.", high: "Organic matter is unusually high; this is rarely a problem but check drainage and nitrogen tie-up." },
+            1: { low: "Organic matter could use a boost; a seasonal compost application helps.", high: "Organic matter is healthy and trending rich." } },
+      temp: { 2: { low: "Soil is cold for active root growth — consider mulch or delaying planting.", high: "Soil is hot — mulch to moderate temperature and protect root health." },
+              1: { low: "Soil is cool; growth may be slower than usual.", high: "Soil is warm; keep an eye on moisture loss." } }
+    };
+    if (status.level === 0) return "Within the healthy range for this crop — no action needed.";
+    var entry = map[key] && map[key][status.level];
+    if (!entry) return status.label + ".";
+    return status.label.toLowerCase().indexOf("low") > -1 || status.label === "Deficient" ? entry.low : entry.high;
+  }
+
+  // ---- Render parameter cards --------------------------------------------
+  var grid = document.getElementById("paramGrid");
+
+  function renderCards() {
+    grid.innerHTML = "";
+    PARAMS.forEach(function (p) {
+      var value = state[p.key];
+      var status = statusFor(p.key, value);
+      var ideal = idealFor(p.key);
+      var frac = ideal ? clamp((value - p.min) / (p.max - p.min), 0, 1) : 0.5;
+
+      var card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML =
+        '<div class="card-top"><span class="name">' + p.name + '</span><span class="unit">' + (p.unit || "") + '</span></div>' +
+        '<div class="dial-wrap">' +
+          '<div id="dial-' + p.key + '">' + dialSVG(frac, colorFor(status.level), p.key) + '</div>' +
+          '<div>' +
+            '<div class="dial-read" id="read-' + p.key + '">' + fmt(value, p.step) + (p.unit ? ' <span style="font-size:0.75rem;color:var(--ink-dim);font-weight:500">' + p.unit + '</span>' : '') + '</div>' +
+            '<div class="dial-status" id="status-' + p.key + '" style="color:' + colorFor(status.level) + '">' + status.label + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="advice" id="advice-' + p.key + '"><strong>' + (ideal ? "Ideal " + fmt(ideal[0], p.step) + "–" + fmt(ideal[1], p.step) + (p.unit ? " " + p.unit : "") + ". " : "") + '</strong>' + adviceFor(p.key, status) + '</div>';
+      grid.appendChild(card);
+    });
+    renderChart();
+  }
+
+  // ---- Comparison chart: every parameter on one scale, with its ideal band --
+  function renderChart() {
+    var rowH = 38, leftW = 150, rightW = 78, sidePad = 10, topPad = 8;
+    var chartW = 560;
+    var trackX = leftW, trackW = chartW - leftW - rightW - sidePad * 2;
+    var height = PARAMS.length * rowH + topPad * 2;
+    var rows = PARAMS.map(function (p, i) {
+      var value = state[p.key];
+      var status = statusFor(p.key, value);
+      var ideal = idealFor(p.key);
+      var frac = clamp((value - p.min) / (p.max - p.min), 0, 1);
+      var y = topPad + i * rowH + rowH / 2;
+      var color = colorFor(status.level);
+      var band = "";
+      if (ideal) {
+        var loFrac = clamp((ideal[0] - p.min) / (p.max - p.min), 0, 1);
+        var hiFrac = clamp((ideal[1] - p.min) / (p.max - p.min), 0, 1);
+        band =
+          '<rect x="' + (trackX + sidePad + loFrac * trackW) + '" y="' + (y - 5) + '" ' +
+          'width="' + Math.max(2, (hiFrac - loFrac) * trackW) + '" height="10" rx="5" ' +
+          'fill="var(--good)" fill-opacity="0.22"/>';
+      }
+      return (
+        '<text x="0" y="' + (y + 4) + '" font-size="12" font-family="var(--font-body)" fill="var(--ink)">' + p.name.replace(/\s*\(.*?\)/, "") + '</text>' +
+        '<rect x="' + (trackX + sidePad) + '" y="' + (y - 5) + '" width="' + trackW + '" height="10" rx="5" fill="var(--surface-2)"/>' +
+        band +
+        '<circle cx="' + (trackX + sidePad + frac * trackW) + '" cy="' + y + '" r="6" fill="' + color + '" stroke="var(--surface)" stroke-width="2"/>' +
+        '<text x="' + (chartW - rightW + sidePad) + '" y="' + (y + 4) + '" font-size="12" font-variant-numeric="tabular-nums" fill="var(--ink)">' + fmt(value, p.step) + (p.unit ? " " + p.unit : "") + '</text>'
+      );
+    }).join("");
+
+    document.getElementById("chartWrap").innerHTML =
+      '<svg viewBox="0 0 ' + chartW + ' ' + height + '" role="img" aria-label="Parameter comparison chart">' + rows + '</svg>';
+  }
+
+  // ---- Overall health + recommendations ----------------------------------
+  function updateOverall() {
+    var levels = PARAMS.map(function (p) { return statusFor(p.key, state[p.key]).level; });
+    var worst = Math.max.apply(null, levels);
+    var avgBad = levels.filter(function (l) { return l === 2; }).length;
+    var avgWatch = levels.filter(function (l) { return l === 1; }).length;
+
+    var overallEl = document.getElementById("overallValue");
+    var pillEl = document.getElementById("overallPill");
+    var label, pillClass;
+    if (avgBad >= 2) { label = "Needs attention"; pillClass = "pill-bad"; }
+    else if (avgBad === 1 || avgWatch >= 3) { label = "Fair"; pillClass = "pill-warn"; }
+    else if (avgWatch > 0) { label = "Good"; pillClass = "pill-warn"; }
+    else { label = "Excellent"; pillClass = "pill-good"; }
+    overallEl.textContent = label;
+    pillEl.className = "pill " + pillClass;
+    pillEl.textContent = avgBad + " critical · " + avgWatch + " to watch";
+
+    // Recommendations: list all non-optimal parameters, worst first
+    var recList = document.getElementById("recList");
+    var items = PARAMS
+      .map(function (p) { return { p: p, status: statusFor(p.key, state[p.key]) }; })
+      .filter(function (x) { return x.status.level > 0; })
+      .sort(function (a, b) { return b.status.level - a.status.level; });
+
+    if (items.length === 0) {
+      recList.innerHTML = '<div class="rec-row"><span class="dot" style="background:var(--good)"></span><span>All parameters are within the healthy range for ' + CROPS[state.crop].label.toLowerCase() + '. Maintain current practices.</span></div>';
+    } else {
+      recList.innerHTML = items.map(function (x) {
+        return '<div class="rec-row"><span class="dot" style="background:' + colorFor(x.status.level) + '"></span><span><strong>' + x.p.name + ':</strong> ' + adviceFor(x.p.key, x.status) + '</span></div>';
+      }).join("");
+    }
+  }
+
+  // ---- Crop selector -------------------------------------------------
+  var cropSelect = document.getElementById("cropSelect");
+  function renderCropButtons() {
+    cropSelect.innerHTML = "";
+    Object.keys(CROPS).forEach(function (key) {
+      var btn = document.createElement("button");
+      btn.textContent = CROPS[key].label;
+      btn.setAttribute("aria-pressed", key === state.crop ? "true" : "false");
+      btn.addEventListener("click", function () {
+        state.crop = key;
+        Array.prototype.forEach.call(cropSelect.children, function (b) { b.setAttribute("aria-pressed", "false"); });
+        btn.setAttribute("aria-pressed", "true");
+        renderCards();
+        updateOverall();
+      });
+      cropSelect.appendChild(btn);
+    });
+  }
+
+  // ---- Reading log (localStorage, per-device convenience) ---------------
+  function loadLog() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+  function saveLog(entries) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch (e) {}
+  }
+  function renderHistory() {
+    var entries = loadLog();
+    var wrap = document.getElementById("historyWrap");
+    if (entries.length === 0) {
+      wrap.innerHTML = '<div class="empty-log">No readings logged yet on this device.</div>';
+      return;
+    }
+    var rows = entries.slice().reverse().map(function (e) {
+      return "<tr><td>" + e.when + "</td><td>" + e.crop + "</td><td>" + e.n + "</td><td>" + e.p + "</td><td>" + e.k + "</td><td>" + e.ph + "</td><td>" + e.moist + "%</td><td>" + e.ec + "</td><td>" + e.om + "%</td><td>" + e.temp + "°C</td></tr>";
+    }).join("");
+    wrap.innerHTML =
+      '<table><thead><tr><th>Logged</th><th>Crop</th><th>N</th><th>P</th><th>K</th><th>pH</th><th>Moist.</th><th>EC</th><th>OM</th><th>Temp</th></tr></thead><tbody>' +
+      rows + '</tbody></table>';
+  }
+
+  document.getElementById("logBtn").addEventListener("click", function () {
+    var entries = loadLog();
+    entries.push({
+      when: new Date().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }),
+      crop: CROPS[state.crop].label,
+      n: fmt(state.n, 1), p: fmt(state.p, 1), k: fmt(state.k, 1),
+      ph: fmt(state.ph, 0.1), moist: fmt(state.moist, 1),
+      ec: fmt(state.ec, 0.05), om: fmt(state.om, 0.1), temp: fmt(state.temp, 1)
+    });
+    if (entries.length > 50) entries = entries.slice(entries.length - 50);
+    saveLog(entries);
+    renderHistory();
+  });
+
+  // ---- Init ---------------------------------------------------------
+  renderCropButtons();
+  renderCards();
+  updateOverall();
+  renderHistory();
+})();
+</script>
