@@ -1,6 +1,14 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Soil Nutrition Monitor</title>
 <meta name="claude:search" content="A soil nutrition dashboard app. Enter readings for nitrogen, phosphorus, potassium, pH, moisture, electrical conductivity, organic matter and temperature, and see gauges showing whether each is deficient, optimal or excessive, plus crop-care recommendations. Looks like a farm-sensor control panel with earthy tones and circular dial gauges. Also called a soil health tracker or NPK meter.">
+</head>
+<body>
+<div style="padding:0.6rem 1rem;font:14px sans-serif"><a href="earth-pulse.html#dashboard" style="color:inherit">← Back to Earth Pulse</a></div>
 <style>
   /*
     Layout: a top status strip (overall soil health) over a responsive grid of
@@ -216,6 +224,9 @@
   .empty-log { font-size: 0.84rem; color: var(--ink-dim); padding: 0.6rem 0; }
 
   footer { margin-top: 2.2rem; text-align: center; font-size: 0.76rem; color: var(--ink-dim); }
+  .team-banner { margin-top: 2.2rem; padding-block: 1.1rem; text-align: center; border-top: 1px solid var(--line); }
+  .team-banner .team-name { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.04em; color: var(--ink); font-size: 0.92rem; }
+  .team-banner .team-slogan { display: block; margin-top: 0.2rem; font-size: 0.8rem; color: var(--ink-dim); font-style: italic; }
 </style>
 
 <div class="hero">
@@ -272,6 +283,11 @@
   </div>
 
   <footer>Ranges reflect general agronomic guidance and vary by soil type, region and lab method — confirm with a local extension service for critical decisions.</footer>
+
+  <div class="team-banner">
+    <span class="team-name">Built by Team ETERNALS</span>
+    <span class="team-slogan">Rooted in data, growing forever.</span>
+  </div>
 </main>
 
 <script>
@@ -545,3 +561,6 @@
   renderHistory();
 })();
 </script>
+
+</body>
+</html>
