@@ -1,6 +1,12 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Earth Pulse</title>
-<meta name="claude:search" content="Earth Pulse, the landing page for a soil-monitoring product. Has a top nav with a leaf logo and profile icon, a welcome hero, a Connect Your Device button that opens a quick soil-reading form, a Status section with a health badge, an illustration of soil and roots, sample reviews and an About blurb. Links out to the full Soil Nutrition Monitor dashboard. Looks like an agri-tech app home screen.">
+</head>
+<body>
 <style>
   /*
     Layout: sticky top nav -> hero with primary CTA -> status summary card ->
@@ -18,6 +24,7 @@
     --good: #4a7c3f;
     --warn: #b8872b;
     --bad: #b3482f;
+    --brand-green: #27e05a;
     --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
     --font-body: 'Inter', 'Segoe UI', sans-serif;
     color-scheme: light;
@@ -76,6 +83,9 @@
   }
   .brand { display: flex; align-items: center; gap: 0.55rem; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
   .brand .eyebrow-tag { font-size: 0.68rem; color: var(--ink-dim); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  .brand .nav-logo-img { height: 36px; width: auto; display: block; }
+  .hero-logo { height: 90px; width: auto; display: block; }
+  .brand-text { color: var(--brand-green); }
   .nav-right { display: flex; align-items: center; gap: 0.9rem; }
   .menu-btn {
     display: flex; flex-direction: column; justify-content: center; gap: 4px;
@@ -191,6 +201,163 @@
   footer { margin-top: 3rem; text-align: center; font-size: 0.78rem; color: var(--ink-dim); }
   footer a { font-weight: 600; }
 
+  /* ---- Shop ---- */
+  .shop-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; margin-top: 1rem; }
+  .shop-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .shop-filters button {
+    font: inherit; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.9rem; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink-dim); cursor: pointer;
+  }
+  .shop-filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .cart-btn { position: relative; display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
+  .cart-badge {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px;
+    border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.68rem; font-weight: 700; padding: 0 0.3rem;
+  }
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.9rem; margin-top: 1.1rem; }
+  .product-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0;
+  }
+  .product-card .cat-tag {
+    align-self: flex-start; font-size: 0.64rem; letter-spacing: 0.06em; text-transform: uppercase;
+    font-weight: 700; border-radius: 999px; padding: 0.2rem 0.55rem; background: var(--surface-2); color: var(--ink-dim);
+  }
+  .product-card .cat-tag.organic { color: var(--good); }
+  .product-card .cat-tag.chemical { color: var(--warn); }
+  .product-card h4 { font-size: 0.95rem; }
+  .product-card .desc { font-size: 0.82rem; color: var(--ink-dim); line-height: 1.4; flex: 1; }
+  .product-card .price-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+  .product-card .price { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+  .product-card .btn { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+  .qty-stepper { display: flex; align-items: center; gap: 0.5rem; }
+  .qty-stepper button {
+    width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink); font-weight: 700; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .qty-stepper .qty-val { min-width: 1.2rem; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .shop-status {
+    margin-top: 0.9rem; font-size: 0.86rem; font-weight: 600; color: var(--good);
+    opacity: 0; transition: opacity 0.2s ease; min-height: 1.2rem;
+  }
+  .shop-status.show { opacity: 1; }
+
+  /* ---- Log ---- */
+  .log-item { padding: 1rem 0; border-top: 1px solid var(--line); }
+  .log-item:first-child { border-top: none; padding-top: 0; }
+  .log-item-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.86rem; }
+  .log-item-head .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .log-item-head .log-quality { font-weight: 700; }
+  .log-item-head .log-meta { color: var(--ink-dim); font-size: 0.8rem; }
+  .log-params { margin-top: 0.5rem; font-size: 0.8rem; color: var(--ink-dim); line-height: 1.6; }
+  .log-empty { color: var(--ink-dim); font-size: 0.86rem; }
+
+  /* ---- Orders ---- */
+  .order-item { padding: 0.8rem 0; border-top: 1px solid var(--line); font-size: 0.86rem; }
+  .order-item:first-child { border-top: none; padding-top: 0; }
+  .order-item .o-id { font-weight: 700; color: var(--ink); }
+  .order-item .o-sub { color: var(--ink-dim); font-size: 0.78rem; margin-top: 0.15rem; }
+  .order-empty { color: var(--ink-dim); font-size: 0.86rem; }
+
+  /* ---- Cart & checkout modals ---- */
+  dialog#cartDialog, dialog#checkoutDialog {
+    border: none; border-radius: 16px; padding: 0; width: min(440px, 92vw);
+    background: var(--surface); color: var(--ink);
+  }
+  dialog#cartDialog::backdrop, dialog#checkoutDialog::backdrop { background: rgba(20,16,8,0.45); }
+  .cart-modal-inner { max-height: 82vh; display: flex; flex-direction: column; }
+  #cartItemsList { overflow-y: auto; max-height: 38vh; display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.8rem; }
+  .cart-item { display: flex; align-items: center; gap: 0.6rem; border-bottom: 1px solid var(--line); padding-bottom: 0.7rem; }
+  .cart-item .ci-info { flex: 1; min-width: 0; }
+  .cart-item .ci-name { font-weight: 600; font-size: 0.88rem; }
+  .cart-item .ci-price { font-size: 0.78rem; color: var(--ink-dim); }
+  .cart-item .ci-remove { background: none; border: none; color: var(--bad); font-size: 0.78rem; cursor: pointer; font-weight: 600; padding: 0; }
+  .cart-summary { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--line); font-size: 0.92rem; display: flex; justify-content: space-between; font-weight: 700; }
+  .cart-empty { color: var(--ink-dim); font-size: 0.86rem; margin-top: 0.8rem; }
+  .checkout-total { margin-top: 1rem; font-weight: 700; font-size: 0.95rem; }
+
+  /* ---- Maintenance ---- */
+  .maint-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.2rem; margin-top: 1rem; }
+  @media (min-width: 720px) { .maint-layout { grid-template-columns: minmax(0,1.1fr) minmax(0,0.9fr); } }
+  .maint-form-card, .maint-list-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.2rem 1.3rem; min-width: 0;
+  }
+  #maintForm .field, #checkoutForm .field { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.9rem; }
+  #maintForm .field label, #checkoutForm .field label { font-size: 0.76rem; color: var(--ink-dim); font-weight: 600; }
+  #maintForm input, #maintForm select, #maintForm textarea,
+  #checkoutForm input, #checkoutForm select, #checkoutForm textarea {
+    font: inherit; padding: 0.55rem 0.7rem; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); width: 100%; box-sizing: border-box;
+  }
+  #maintForm textarea, #checkoutForm textarea { resize: vertical; min-height: 60px; }
+  #maintForm .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+  .booking-item { padding: 0.8rem 0; border-top: 1px solid var(--line); font-size: 0.86rem; }
+  .booking-item:first-child { border-top: none; padding-top: 0; }
+  .booking-item .b-id { font-weight: 700; color: var(--ink); }
+  .booking-item .b-sub { color: var(--ink-dim); font-size: 0.78rem; margin-top: 0.15rem; }
+  .booking-empty { color: var(--ink-dim); font-size: 0.86rem; }
+
+  /* ---- Community (X/Twitter-style feed) ---- */
+  .community-composer {
+    margin-top: 1rem; display: flex; gap: 0.7rem; align-items: flex-start;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 0.9rem 1rem;
+  }
+  .cp-avatar {
+    flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 0.86rem; font-family: var(--font-display);
+  }
+  .cp-avatar.sm { width: 30px; height: 30px; font-size: 0.72rem; }
+  #communityForm { flex: 1; min-width: 0; }
+  #communityForm input[type="text"] {
+    font: inherit; font-size: 0.86rem; font-weight: 600; padding: 0.4rem 0.1rem; border: none; border-bottom: 1px solid var(--line);
+    background: transparent; color: var(--ink); width: 100%; box-sizing: border-box; margin-bottom: 0.5rem;
+  }
+  #communityForm input[type="text"]:focus { outline: none; border-bottom-color: var(--accent); }
+  #communityForm textarea {
+    width: 100%; box-sizing: border-box; font: inherit; font-size: 0.95rem; padding: 0.3rem 0; border: none;
+    background: transparent; color: var(--ink); resize: vertical; min-height: 54px;
+  }
+  #communityForm textarea:focus { outline: none; }
+  .community-composer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem; border-top: 1px solid var(--line); padding-top: 0.6rem; }
+  .char-count { font-size: 0.74rem; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+  .char-count.over { color: var(--bad); font-weight: 700; }
+  .community-feed { display: flex; flex-direction: column; margin-top: 1.2rem; border-top: 1px solid var(--line); }
+  .community-post {
+    display: flex; gap: 0.7rem; padding: 0.9rem 0.2rem; border-bottom: 1px solid var(--line);
+  }
+  .community-post .cp-main { flex: 1; min-width: 0; }
+  .community-post .cp-head { display: flex; align-items: baseline; gap: 0.4rem; flex-wrap: wrap; font-size: 0.86rem; }
+  .community-post .cp-name { font-weight: 700; color: var(--ink); }
+  .community-post .cp-handle, .community-post .cp-time { color: var(--ink-dim); font-size: 0.82rem; }
+  .community-post .cp-tag {
+    font-size: 0.62rem; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 700; color: var(--ink-dim);
+    background: var(--surface-2); border-radius: 999px; padding: 0.1rem 0.45rem;
+  }
+  .community-post .cp-body { font-size: 0.92rem; line-height: 1.5; margin-top: 0.2rem; white-space: pre-wrap; }
+  .cp-actions { display: flex; gap: 1.4rem; margin-top: 0.6rem; }
+  .cp-action {
+    display: flex; align-items: center; gap: 0.35rem; background: none; border: none; cursor: pointer;
+    color: var(--ink-dim); font-size: 0.8rem; font-weight: 600; padding: 0.2rem 0;
+  }
+  .cp-action:hover { color: var(--accent); }
+  .cp-action.liked { color: var(--bad); }
+  .cp-action .icon { font-size: 0.95rem; line-height: 1; }
+  .cp-replies { margin-top: 0.7rem; display: flex; flex-direction: column; gap: 0.6rem; padding-left: 1.1rem; border-left: 2px solid var(--line); }
+  .cp-reply { display: flex; gap: 0.5rem; }
+  .cp-reply .cp-reply-body { font-size: 0.86rem; line-height: 1.4; }
+  .cp-reply .cp-reply-name { font-weight: 700; margin-right: 0.3rem; }
+  .cp-reply-box { display: flex; gap: 0.5rem; margin-top: 0.7rem; align-items: flex-start; }
+  .cp-reply-box textarea {
+    flex: 1; font: inherit; font-size: 0.86rem; padding: 0.4rem 0.6rem; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); resize: vertical; min-height: 36px; box-sizing: border-box;
+  }
+  .cp-reply-box button { align-self: flex-end; padding: 0.35rem 0.7rem; font-size: 0.78rem; }
+
+  /* ---- Team banner ---- */
+  .team-banner { margin-top: 2.5rem; padding-block: 1.1rem; text-align: center; border-top: 1px solid var(--line); }
+  .team-banner .team-name { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.04em; color: var(--ink); font-size: 0.92rem; }
+  .team-banner .team-slogan { display: block; margin-top: 0.2rem; font-size: 0.8rem; color: var(--ink-dim); font-style: italic; }
+
   /* ---- Parameter tiles ---- */
   .params-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.7rem; margin-top: 0.9rem; }
   .param-tile {
@@ -232,6 +399,33 @@
   .improve-item .improve-title .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .improve-item ol { margin: 0; padding-left: 1.2rem; font-size: 0.84rem; color: var(--ink-dim); display: flex; flex-direction: column; gap: 0.3rem; }
 
+  /* ---- AI assistant ---- */
+  .ai-fab {
+    position: fixed;
+    right: calc(1.1rem + env(safe-area-inset-right, 0px));
+    bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--accent); color: #fff; border: none; cursor: pointer;
+    font-size: 1.4rem; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.28); z-index: 20; padding: 0;
+  }
+  dialog#aiAssistantDialog {
+    border: none; border-radius: 16px; padding: 0; width: min(420px, 92vw);
+    background: var(--surface); color: var(--ink);
+  }
+  dialog#aiAssistantDialog::backdrop { background: rgba(20,16,8,0.45); }
+  .ai-modal-inner { max-height: 84vh; display: flex; flex-direction: column; }
+  .ai-chat-log { overflow-y: auto; max-height: 46vh; display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.8rem; padding-right: 0.2rem; }
+  .ai-bubble { max-width: 85%; padding: 0.55rem 0.8rem; border-radius: 14px; font-size: 0.86rem; line-height: 1.45; white-space: pre-wrap; }
+  .ai-bubble.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  .ai-bubble.assistant { align-self: flex-start; background: var(--surface-2); color: var(--ink); border-bottom-left-radius: 4px; }
+  .ai-chat-form { display: flex; gap: 0.5rem; margin-top: 0.8rem; align-items: flex-end; }
+  .ai-chat-form textarea {
+    flex: 1; font: inherit; font-size: 0.86rem; padding: 0.5rem 0.65rem; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); resize: none; min-height: 38px; max-height: 110px; box-sizing: border-box;
+  }
+  .ai-chat-form button { padding: 0.55rem 0.9rem; font-size: 0.82rem; white-space: nowrap; }
+
   /* ---- Connect-device modal ---- */
   dialog#connectDialog {
     border: none; border-radius: 16px; padding: 0; width: min(420px, 92vw);
@@ -265,23 +459,27 @@
     background: var(--surface); color: var(--ink);
   }
   dialog#loginDialog::backdrop { background: rgba(20,16,8,0.45); }
-  #loginStep1Form .field { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 1rem; }
-  #loginStep1Form .field label { font-size: 0.76rem; color: var(--ink-dim); font-weight: 600; }
-  #loginStep1Form input {
+  #loginStep1Form .field, #loginStep2Form .field { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 1rem; }
+  #loginStep1Form .field label, #loginStep2Form .field label { font-size: 0.76rem; color: var(--ink-dim); font-weight: 600; }
+  #loginStep1Form input, #loginStep2Form input {
     font: inherit; font-size: 0.9rem; padding: 0.55rem 0.65rem; border-radius: 8px;
     border: 1px solid var(--line); background: var(--bg); color: var(--ink); width: 100%;
   }
   #loginLoggedIn p.hint { margin-top: 0.6rem; }
-</style>
+  /* ---- Login gate + device bar + embedded monitor ---- */
+  .nav-logo-img, .login-logo { background: #fff; border-radius: 6px; }
+  .login-logo { display: block; height: 70px; width: auto; margin: 0 auto 0.6rem; }
+  body.locked .nav, body.locked .wrap, body.locked .ai-fab, body.locked .team-banner { display: none !important; }
+  body.locked #closeLoginModal, body.locked #cancelLoginModal { display: none; }
+  .device-bar { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; margin: 1rem 0; }
+  .device-bar .hero-quality { align-items: flex-start; }
+  </style>
 
 <nav class="nav">
   <div class="nav-inner">
     <div class="brand">
-      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-        <circle cx="13" cy="13" r="12" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
-        <path d="M13 20c-3.5-1.3-5.4-4-5.4-7.3C7.6 9 10 6.3 13 5.6c.6 3.2.2 6-1.6 8.4 2.2-.9 3.7-2.7 4.3-5.4 1.7 1.7 2.3 4.4 1.4 7-1 2.8-2.9 4.1-4.1 4.4z" fill="var(--accent)"/>
-      </svg>
-      <span>Earth Pulse<span class="eyebrow-tag" style="display:block;font-family:var(--font-body)">Agro monitoring</span></span>
+      <img class="nav-logo-img" src="assets/earth-pulse-logo.png" alt="Earth Pulse logo">
+      <span><span class="brand-text">Earth Pulse</span><span class="eyebrow-tag" style="display:block;font-family:var(--font-body)">Agro monitoring</span></span>
     </div>
     <div class="nav-right">
       <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -291,32 +489,54 @@
     </div>
   </div>
   <div class="nav-menu" id="navMenu">
-    <a href="#status">Status</a>
-    <a href="#illustration">Overview</a>
-    <a href="#reviews">Reviews</a>
+    <a href="#home">Home</a>
     <a href="#about">About</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#log">Log</a>
+    <a href="#shop">Shop</a>
+    <a href="#maintenance">Maintenance</a>
+    <a href="#community">Community</a>
     <a href="soil-nutrition-monitor.html">Full dashboard ↗</a>
   </div>
 </nav>
 
 <div class="wrap">
-  <div class="hero">
-    <span class="eyebrow">Know your soil, as it changes</span>
-    <h1>Welcome to Earth Pulse</h1>
-    <p class="lede">Connect your device for an instant soil reading and see where it stands against healthy ranges — then dig into the full breakdown whenever you need it.</p>
-    <div class="cta-row">
-      <button class="btn btn-primary" id="connectBtn">Connect your device</button>
-      <a class="btn btn-ghost" href="soil-nutrition-monitor.html">Open full dashboard</a>
-    </div>
-    <div class="device-status" id="deviceStatus" aria-live="polite"></div>
-    <div class="hero-quality" id="heroQuality" aria-live="polite"><!-- filled by script --></div>
-  </div>
-
-  <section id="status">
+<div class="page-view" id="view-home">
+  <section id="about" style="margin-top:2rem">
     <div class="section-head">
-      <div class="section-label">Status</div>
+      <div class="section-label">About</div>
+      <h2>About Earth Pulse</h2>
+    </div>
+    <div class="about-box">
+      <p><strong>The web app.</strong> Earth Pulse keeps your soil data in one place. Log in, connect your device, and every reading is stored in a database, so your soil quality and every parameter are still there when the device is not connected. You also get improvement tips, the full monitor, a shop, maintenance booking and a grower community.</p>
+      <p style="margin-top:0.7rem"><strong>The device.</strong> The Earth Pulse probe is pushed into the soil and measures nitrogen, phosphorus, potassium, secondary nutrients, micronutrients, pH and moisture in one go. Ranges reflect general agronomic guidance and vary by soil type, region and lab method, so confirm with a local extension service for critical decisions.</p>
+    </div>
+    <div class="illustration" style="margin-top:1rem">
+      <img src="assets/soil-sensor.png" alt="An Earth Pulse soil probe with three steel prongs pushed into the soil in a green field">
+    </div>
+  </section>
+
+  <section id="reviews">
+    <div class="section-head">
+      <div class="section-label">Reviews</div>
+      <h2>What early testers are saying</h2>
+      <p>Example feedback about the web app and the device. Swap these for real reviews once Earth Pulse is in growers' hands.</p>
+    </div>
+    <div class="reviews-row" id="reviewsRow"><!-- filled by script --></div>
+  </section>
+</div>
+
+  <section id="dashboard" class="page-view">
+    <div class="section-head">
+      <div class="section-label">Dashboard</div>
       <h2>Your latest reading</h2>
-      <p>Showing an example reading below. Connect your device above to replace it with a live reading.</p>
+      <p id="dashIntro"></p>
+    </div>
+    <div class="device-bar">
+      <button class="btn btn-primary" id="connectBtn">Connect your device</button>
+      <div class="device-status" id="deviceStatus" aria-live="polite"></div>
+      <div class="hero-quality" id="heroQuality" aria-live="polite"><!-- filled by script --></div>
     </div>
     <div class="status-card" id="statusCard"><!-- filled by script --></div>
     <div class="params-grid" id="paramsGrid"><!-- filled by script --></div>
@@ -341,45 +561,140 @@
       </div>
       <div class="improve-list" id="improvePanel" hidden></div>
     </div>
+    <div class="chart-panel">
+      <div class="improve-head">
+        <div>
+          <h3>AI crop suggestions</h3>
+          <p class="chart-hint">Ask the assistant which crops or plants suit your latest soil reading.</p>
+        </div>
+        <button class="btn btn-ghost" id="suggestCropsBtn" type="button">Suggest crops</button>
+      </div>
+      <div class="improve-list" id="cropSuggestPanel" hidden></div>
+    </div>
   </section>
 
-  <section id="illustration">
+  <section id="log" class="page-view">
     <div class="section-head">
-      <div class="section-label">Overview</div>
-      <h2>What's happening underground</h2>
-      <p>Healthy soil is a living system — roots, microbes and nutrients working together below the surface.</p>
+      <div class="section-label">Log</div>
+      <h2>Reading history</h2>
+      <p>Every reading logged from your device, newest first. Readings are saved to the database and stay here whether or not a device is currently connected.</p>
     </div>
-    <div class="illustration">
-      <img src="assets/soil-sensor.png" alt="An Earth Pulse soil probe with three steel prongs pushed into a hole in rich brown earth, surrounded by green grass and young seedlings">
+    <div id="logList"><!-- filled by script --></div>
+  </section>
+
+  <section id="shop" class="page-view">
+    <div class="section-head">
+      <div class="section-label">Shop</div>
+      <h2>Fertilizers, seeds &amp; kit supplies</h2>
+      <p>Organic and chemical fertilizers, seeds, and the accessories your Earth Pulse kit needs. Example catalog — demo checkout only, no real payment is taken.</p>
+    </div>
+    <div class="shop-toolbar">
+      <div class="shop-filters" id="shopFilters"><!-- filled by script --></div>
+      <button type="button" class="btn btn-ghost cart-btn" id="cartBtn">🛒 Cart <span class="cart-badge" id="cartBadge">0</span></button>
+    </div>
+    <div class="product-grid" id="productGrid"><!-- filled by script --></div>
+    <p class="shop-status" id="shopStatus"></p>
+
+    <div class="chart-panel">
+      <h3 style="font-size:0.95rem">My orders</h3>
+      <p class="chart-hint">Past demo orders placed from this browser.</p>
+      <div id="orderList"><!-- filled by script --></div>
     </div>
   </section>
 
-  <section id="reviews">
+  <section id="maintenance" class="page-view">
     <div class="section-head">
-      <div class="section-label">Reviews</div>
-      <h2>What early testers are saying</h2>
-      <p>Example feedback shown below — swap these for real reviews once Earth Pulse is in growers' hands.</p>
+      <div class="section-label">Maintenance</div>
+      <h2>Book a service for your kit</h2>
+      <p>Calibration drifting, a probe acting up, or just due for a checkup — book a visit from the Earth Pulse service team.</p>
     </div>
-    <div class="reviews-row" id="reviewsRow"><!-- filled by script --></div>
+    <div class="maint-layout">
+      <div class="maint-form-card">
+        <form id="maintForm">
+          <div class="field">
+            <label for="maintName">Your name</label>
+            <input type="text" id="maintName" autocomplete="off" placeholder="e.g. Asha R.">
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="maintPhone">Phone</label>
+              <input type="tel" id="maintPhone" autocomplete="off" placeholder="e.g. 98765 43210">
+            </div>
+            <div class="field">
+              <label for="maintDate">Preferred date</label>
+              <input type="date" id="maintDate">
+            </div>
+          </div>
+          <div class="field">
+            <label for="maintService">Service type</label>
+            <select id="maintService">
+              <option value="Routine checkup">Routine checkup</option>
+              <option value="Probe calibration">Probe calibration</option>
+              <option value="Probe replacement">Probe replacement</option>
+              <option value="Repair">Repair</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="maintNotes">Notes (optional)</label>
+            <textarea id="maintNotes" placeholder="Anything the technician should know"></textarea>
+          </div>
+          <div class="modal-actions" style="margin-top:1rem">
+            <button type="submit" class="btn btn-primary">Book service</button>
+          </div>
+        </form>
+      </div>
+      <div class="maint-list-card">
+        <h3 style="font-size:0.95rem">Your bookings</h3>
+        <div id="bookingList"><!-- filled by script --></div>
+      </div>
+    </div>
   </section>
 
-  <section id="about">
+  <section id="community" class="page-view">
     <div class="section-head">
-      <div class="section-label">About</div>
-      <h2>Why Earth Pulse</h2>
+      <div class="section-label">Community</div>
+      <h2>Growers helping growers</h2>
+      <p>Share a reading, ask a question, or post a tip for other Earth Pulse users. Example posts shown below alongside anything you add.</p>
     </div>
-    <div class="about-box">
-      <strong>Earth Pulse</strong> is the home screen for your soil data. Log a reading here for a fast health check, or open the
-      <a href="soil-nutrition-monitor.html">full Soil Nutrition Monitor dashboard</a>
-      for dial-by-dial detail, crop-specific targets and a reading history. Ranges reflect general agronomic guidance and vary by soil
-      type, region and lab method — confirm with a local extension service for critical decisions.
+    <div class="community-composer">
+      <div class="cp-avatar" id="composerAvatar">?</div>
+      <form id="communityForm">
+        <input type="text" id="communityNameField" autocomplete="off" placeholder="Your name">
+        <textarea id="communityMessageField" placeholder="Share your experience, a guide, or a question..." maxlength="280"></textarea>
+        <div class="community-composer-row">
+          <span class="char-count" id="charCount">280</span>
+          <button type="submit" class="btn btn-primary" id="communityPostBtn" disabled>Post</button>
+        </div>
+      </form>
     </div>
+    <div class="community-feed" id="communityFeed"><!-- filled by script --></div>
   </section>
 
   <footer>
     Built for tracking soil health over time · <a href="soil-nutrition-monitor.html">Open the full dashboard ↗</a>
   </footer>
+
+  <div class="team-banner">
+    <span class="team-name">Built by Team ETERNALS</span>
+    <span class="team-slogan">Rooted in data, growing forever.</span>
+  </div>
 </div>
+
+<button id="aiAssistantFab" class="ai-fab" type="button" aria-label="Open Earth Pulse AI assistant">🤖</button>
+
+<dialog id="aiAssistantDialog">
+  <div class="modal-inner ai-modal-inner">
+    <button class="close-x" id="closeAiAssistantModal" aria-label="Close" type="button">✕</button>
+    <h3>Earth Pulse Assistant</h3>
+    <p class="hint">Ask how to connect your device, read your soil status, or use anything else in the app.</p>
+    <div class="ai-chat-log" id="aiChatLog"></div>
+    <form id="aiChatForm" class="ai-chat-form">
+      <textarea id="aiChatInput" placeholder="Ask a question…" rows="1"></textarea>
+      <button type="submit" class="btn btn-primary" id="aiChatSendBtn">Send</button>
+    </form>
+  </div>
+</dialog>
 
 <dialog id="connectDialog">
   <div class="modal-inner">
@@ -411,22 +726,28 @@
 <dialog id="loginDialog">
   <div class="modal-inner">
     <button class="close-x" id="closeLoginModal" aria-label="Close" type="button">✕</button>
-    <h3>Log in</h3>
+    <img class="login-logo" src="assets/earth-pulse-logo.png" alt="Earth Pulse logo">
+    <h3>Log in to Earth Pulse</h3>
 
-    <form id="loginStep1Form">
-      <p class="hint">Enter your email and password.</p>
+    <form id="loginStep1Form" novalidate>
+      <p class="hint" id="loginHint">Log in with your email and password.</p>
       <div class="field">
         <label for="emailField">Email</label>
-        <input type="email" id="emailField" placeholder="you@example.com" autocomplete="off">
+        <input type="email" id="emailField" placeholder="you@example.com" autocomplete="email" inputmode="email">
       </div>
       <div class="field">
-        <label for="passwordField">Password</label>
-        <input type="password" id="passwordField" placeholder="Password" autocomplete="off">
+        <label for="passField">Password</label>
+        <input type="password" id="passField" placeholder="Password" autocomplete="current-password">
+      </div>
+      <div class="field" id="confirmWrap" hidden>
+        <label for="confirmField">Confirm password</label>
+        <input type="password" id="confirmField" placeholder="Repeat password" autocomplete="new-password">
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-text" id="cancelLoginModal">Cancel</button>
-        <button type="submit" class="btn btn-primary">Log in</button>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Log in</button>
       </div>
+      <p style="margin-top:0.8rem;text-align:center"><button type="button" class="btn-text" id="loginModeBtn">New here? Create an account</button></p>
     </form>
 
     <div id="loginLoggedIn" hidden>
@@ -437,6 +758,50 @@
     </div>
 
     <p class="scan-status" id="loginStatus"></p>
+  </div>
+</dialog>
+
+<dialog id="cartDialog">
+  <div class="modal-inner cart-modal-inner">
+    <button class="close-x" id="closeCartModal" aria-label="Close" type="button">✕</button>
+    <h3>Your cart</h3>
+    <div id="cartItemsList"><!-- filled by script --></div>
+    <div class="cart-summary" id="cartSummary" hidden></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-text" id="continueShoppingBtn">Continue shopping</button>
+      <button type="button" class="btn btn-primary" id="checkoutBtn">Checkout</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="checkoutDialog">
+  <div class="modal-inner">
+    <button class="close-x" id="closeCheckoutModal" aria-label="Close" type="button">✕</button>
+    <h3>Checkout</h3>
+    <p class="hint">Demo checkout — no real payment is taken.</p>
+    <form id="checkoutForm">
+      <div class="field">
+        <label for="checkoutName">Full name</label>
+        <input type="text" id="checkoutName" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="checkoutAddress">Delivery address</label>
+        <textarea id="checkoutAddress" required></textarea>
+      </div>
+      <div class="field">
+        <label for="checkoutPayment">Payment method</label>
+        <select id="checkoutPayment">
+          <option>Cash on delivery</option>
+          <option>UPI</option>
+          <option>Card</option>
+        </select>
+      </div>
+      <p class="checkout-total" id="checkoutTotal"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-text" id="backToCartBtn">Back to cart</button>
+        <button type="submit" class="btn btn-primary">Place order</button>
+      </div>
+    </form>
   </div>
 </dialog>
 
@@ -502,21 +867,45 @@
 
   function colorFor(level) { return level === 0 ? "var(--good)" : level === 1 ? "var(--warn)" : "var(--bad)"; }
 
-  function loadLatest() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      var arr = raw ? JSON.parse(raw) : [];
-      return arr.length ? arr[arr.length - 1] : null;
-    } catch (e) { return null; }
-  }
+  // ---- Reading log: saved per account in the database (data/users/<id>/readings),
+  // with this browser's localStorage as a fallback when the database is unavailable. ----
+  var logDb = null, logUid = null, logCache = [], logSource = "browser";
+  function currentEmail() { var a = loadAuth(); return a && a.email ? a.email : ""; }
+  function logKey() { return STORAGE_KEY + ":" + currentEmail(); }
+  function loadLocalLog() { try { var raw = localStorage.getItem(logKey()); return raw ? JSON.parse(raw) : []; } catch (e) { return []; } }
+  function persistLocalLog() { try { localStorage.setItem(logKey(), JSON.stringify(logCache.slice(-30))); } catch (e) {} }
+  function loadAllEntries() { return logCache; }
+  function loadLatest() { return logCache.length ? logCache[logCache.length - 1] : null; }
   function saveEntry(entry) {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      var arr = raw ? JSON.parse(raw) : [];
-      arr.push(entry);
-      if (arr.length > 30) arr = arr.slice(arr.length - 30);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
-    } catch (e) {}
+    entry.ts = Date.now();
+    entry.email = currentEmail();
+    logCache.push(entry);
+    persistLocalLog();
+    if (logDb && logUid) {
+      logDb.collection("data/users/" + logUid + "/readings").add(entry).catch(function () {});
+    }
+  }
+  function initLogStore() {
+    if (!currentEmail()) return;
+    logCache = loadLocalLog();
+    renderStatus(); renderLog();
+    if (!(window.claude && typeof window.claude.use === "function")) return;
+    Promise.all([window.claude.use("user"), window.claude.use("db")]).then(function (r) {
+      var user = r[0], d = r[1];
+      if (!user || !d) return null;
+      return user.id().then(function (id) {
+        if (!id) return null;
+        logDb = d; logUid = id;
+        return d.collection("data/users/" + id + "/readings").orderBy("ts", "asc").limit(200).get();
+      });
+    }).then(function (snap) {
+      if (!snap) return;
+      var me = currentEmail();
+      var rows = snap.docs.map(function (x) { return Object.assign({}, x.data()); }).filter(function (x) { return x.email === me; });
+      logSource = "database";
+      if (rows.length) { logCache = rows; persistLocalLog(); }
+      renderStatus(); renderLog();
+    }).catch(function () { logDb = null; });
   }
 
   // A plausible example reading shown only until the viewer logs a real one —
@@ -751,6 +1140,44 @@
     renderChart(entry, crop);
     renderImprovement(entry, crop);
     renderHeroQuality(health);
+    document.getElementById("dashIntro").textContent = real
+      ? "Showing your last logged reading. Connect your device to log a new one."
+      : "No readings logged yet, so an example is shown. Connect your device to log your first reading.";
+    if (!deviceConnected) {
+      var ds = document.getElementById("deviceStatus");
+      ds.className = "device-status show";
+      ds.innerHTML = '<span class="ping"></span><span>Device not connected' + (real ? ' · showing the last logged reading' : '') + '</span>';
+    }
+  }
+  var deviceConnected = false;
+
+  // ---- Log: full history of past readings, shown regardless of whether a device is connected right now ----
+  function renderLog() {
+    var el = document.getElementById("logList");
+    var entries = loadAllEntries().slice().reverse();
+    if (!entries.length) {
+      el.innerHTML = '<p class="log-empty">No readings logged yet. Connect your device from the Dashboard to log your first reading.</p>';
+      return;
+    }
+    el.innerHTML = entries.map(function (entry) {
+      var crop = CROPS[entry.crop] || CROPS.general;
+      var health = computeHealth(entry, crop);
+      var deviceBit = entry.deviceName ? escapeHtml(entry.deviceName) + (entry.deviceCode ? ' (' + escapeHtml(entry.deviceCode) + ')' : '') + ' · ' : '';
+      var params = ALL_KEYS.map(function (k) {
+        var meta = PARAM_META[k];
+        return meta.label + ' ' + fmtVal(entry[k]) + (meta.unit ? ' ' + meta.unit : '');
+      }).join(' · ');
+      return (
+        '<div class="log-item">' +
+          '<div class="log-item-head">' +
+            '<span class="dot" style="background:' + colorFor(health.level) + '"></span>' +
+            '<span class="log-quality">' + health.label + '</span>' +
+            '<span class="log-meta">' + deviceBit + crop.label + ' · ' + escapeHtml(entry.when || '') + '</span>' +
+          '</div>' +
+          '<div class="log-params">' + params + '</div>' +
+        '</div>'
+      );
+    }).join("");
   }
 
   // ---- Nav menu toggle ----
@@ -763,6 +1190,30 @@
   navMenu.querySelectorAll("a").forEach(function (a) {
     a.addEventListener("click", function () { navMenu.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); });
   });
+
+  // ---- Page-view router: Shop / Maintenance / Community are separate pages reached from the menu ----
+  var PAGE_VIEWS = ["dashboard", "log", "shop", "maintenance", "community"];
+  var viewHome = document.getElementById("view-home");
+  var viewEls = {
+    dashboard: document.getElementById("dashboard"),
+    log: document.getElementById("log"),
+    shop: document.getElementById("shop"),
+    maintenance: document.getElementById("maintenance"),
+    community: document.getElementById("community")
+  };
+  function showPage(name) {
+    var active = PAGE_VIEWS.indexOf(name) !== -1 ? name : "home";
+    viewHome.hidden = active !== "home";
+    PAGE_VIEWS.forEach(function (v) { viewEls[v].hidden = v !== active; });
+    window.scrollTo(0, 0);
+    if (active === "home" && name && PAGE_VIEWS.indexOf(name) === -1) {
+      var target = document.getElementById(name);
+      if (target) { setTimeout(function () { target.scrollIntoView({ behavior: "smooth", block: "start" }); }, 0); }
+    }
+  }
+  function routeFromHash() { showPage((location.hash || "").slice(1)); }
+  window.addEventListener("hashchange", routeFromHash);
+  routeFromHash();
 
   // ---- Improvement tips toggle ----
   var improveBtn = document.getElementById("improveBtn");
@@ -803,6 +1254,7 @@
   var scanStatus = document.getElementById("scanStatus");
 
   connectBtn.addEventListener("click", function () {
+    if (!requireLogin("Log in to connect your device.")) return;
     scanStatus.textContent = "";
     scanStatus.className = "scan-status";
     connectDialog.showModal();
@@ -825,8 +1277,10 @@
 
   document.getElementById("connectForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var deviceName = escapeHtml(deviceNameField.value.trim() || randomDeviceName());
-    var deviceCode = escapeHtml(deviceCodeField.value.trim() || randomDeviceCode());
+    var rawDeviceName = deviceNameField.value.trim() || randomDeviceName();
+    var rawDeviceCode = deviceCodeField.value.trim() || randomDeviceCode();
+    var deviceName = escapeHtml(rawDeviceName);
+    var deviceCode = escapeHtml(rawDeviceCode);
     connectDialog.close();
 
     connectBtn.disabled = true;
@@ -842,8 +1296,12 @@
 
       var entry = genSampleEntry();
       entry.when = new Date().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+      entry.deviceName = rawDeviceName;
+      entry.deviceCode = rawDeviceCode;
+      deviceConnected = true;
       saveEntry(entry);
       renderStatus();
+      renderLog();
 
       deviceNameField.value = "";
       deviceCodeField.value = "";
@@ -856,9 +1314,10 @@
     var firstNames = ["Asha", "Priya", "Rohit", "Meera", "Vikram", "Sana", "Devika", "Arjun", "Leela", "Ishaan", "Tara", "Nikhil"];
     var lastInitials = ["R.", "S.", "K.", "M.", "P.", "D.", "N.", "T."];
     var reviews = [
-      { quote: "Checking in on the field takes a minute now instead of a trip to the shed for the old meter.", role: "smallholder farmer" },
-      { quote: "The crop-specific ranges are the part I use most — saves me looking numbers up every season.", role: "greenhouse grower" },
-      { quote: "Logging a reading after each test keeps a record I can actually look back on.", role: "agronomy student" }
+      { about: "App", quote: "Logging in and seeing my last reading even when the probe is off is exactly what I wanted.", role: "smallholder farmer" },
+      { about: "Device", quote: "Checking the field takes a minute now instead of a trip to the shed for the old meter.", role: "greenhouse grower" },
+      { about: "App", quote: "The crop-specific ranges and the reading log save me looking numbers up every season.", role: "agronomy student" },
+      { about: "Device", quote: "The probe goes in easily and the readings looked consistent across my plots.", role: "orchard owner" }
     ];
     var used = {};
     function uniqueName() {
@@ -872,17 +1331,15 @@
     document.getElementById("reviewsRow").innerHTML = reviews.map(function (r) {
       return (
         '<div class="review-card">' +
-          '<p class="quote">' + r.quote + '</p>' +
+          '<p class="quote"><strong>' + r.about + ':</strong> ' + r.quote + '</p>' +
           '<p class="who">— ' + uniqueName() + ', ' + r.role + '</p>' +
         '</div>'
       );
     }).join("");
   }
 
-  // ---- Login: single hard-coded account ----
-  var FIXED_EMAIL = "soilnutrition@gmail.com";
-  var FIXED_PASSWORD = "soilmonitor";
-  var LOGIN_KEY = "earth-pulse-auth-v1";
+  var LOGIN_KEY = "earth-pulse-session-v2";
+  var USERS_KEY = "earth-pulse-users-v1";
   var loginDialog = document.getElementById("loginDialog");
   var avatarBtn = document.getElementById("avatarBtn");
   var closeLoginModal = document.getElementById("closeLoginModal");
@@ -891,26 +1348,45 @@
   var loginLoggedIn = document.getElementById("loginLoggedIn");
   var loginStatus = document.getElementById("loginStatus");
   var emailField = document.getElementById("emailField");
-  var passwordField = document.getElementById("passwordField");
+  var passField = document.getElementById("passField");
+  var confirmField = document.getElementById("confirmField");
+  var confirmWrap = document.getElementById("confirmWrap");
+  var loginSubmitBtn = document.getElementById("loginSubmitBtn");
+  var loginModeBtn = document.getElementById("loginModeBtn");
+  var loginHint = document.getElementById("loginHint");
   var logoutBtn = document.getElementById("logoutBtn");
   var loggedInMobile = document.getElementById("loggedInMobile");
+  var loginMode = "login";
 
-  function loadAuth() {
-    try {
-      var raw = localStorage.getItem(LOGIN_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) { return null; }
+  // Accounts live in this browser only (password stored as a salted PBKDF2 hash, never in plain text).
+  function loadUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch (e) { return {}; } }
+  function saveUsers(u) { try { localStorage.setItem(USERS_KEY, JSON.stringify(u)); } catch (e) {} }
+  function toHex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
+  function fromHex(h) { var a = new Uint8Array(h.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
+  function hashPw(pw, saltHex) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]).then(function (k) {
+      return crypto.subtle.deriveBits({ name: "PBKDF2", salt: fromHex(saltHex), iterations: 100000, hash: "SHA-256" }, k, 256);
+    }).then(toHex);
   }
-  function saveAuth(email) {
-    try { localStorage.setItem(LOGIN_KEY, JSON.stringify({ email: email })); } catch (e) {}
-  }
-  function clearAuth() {
-    try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
-  }
+
+  function loadAuth() { try { var raw = localStorage.getItem(LOGIN_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+  function saveAuth(email) { try { localStorage.setItem(LOGIN_KEY, JSON.stringify({ email: email })); } catch (e) {} }
+  function clearAuth() { try { localStorage.removeItem(LOGIN_KEY); } catch (e) {} }
 
   function showLoginView(name) {
-    loginStep1Form.hidden = name !== "step1";
+    loginStep1Form.hidden = name !== "form";
     loginLoggedIn.hidden = name !== "loggedIn";
+    loginStatus.textContent = "";
+  }
+  function setLoginMode(m) {
+    loginMode = m;
+    var signup = m === "signup";
+    confirmWrap.hidden = !signup;
+    loginSubmitBtn.textContent = signup ? "Create account" : "Log in";
+    loginModeBtn.textContent = signup ? "Have an account? Log in" : "New here? Create an account";
+    loginHint.textContent = signup ? "Create an account with your email and a password (8+ characters)." : "Log in with your email and password.";
+    passField.autocomplete = signup ? "new-password" : "current-password";
     loginStatus.textContent = "";
   }
 
@@ -931,36 +1407,657 @@
       loggedInMobile.textContent = auth.email;
       showLoginView("loggedIn");
     } else {
-      emailField.value = "";
-      passwordField.value = "";
-      showLoginView("step1");
+      showLoginView("form");
     }
     loginDialog.showModal();
   });
   closeLoginModal.addEventListener("click", function () { loginDialog.close(); });
   cancelLoginModal.addEventListener("click", function () { loginDialog.close(); });
+  loginModeBtn.addEventListener("click", function () { setLoginMode(loginMode === "login" ? "signup" : "login"); });
 
+  function finishLogin(email) {
+    saveAuth(email);
+    passField.value = ""; confirmField.value = "";
+    renderAvatar();
+    loginDialog.close();
+    applyGate();
+    initLogStore();
+  }
   loginStep1Form.addEventListener("submit", function (e) {
     e.preventDefault();
     var email = emailField.value.trim().toLowerCase();
-    var password = passwordField.value;
-    if (email === FIXED_EMAIL && password === FIXED_PASSWORD) {
-      saveAuth(email);
-      renderAvatar();
-      loginDialog.close();
+    var pw = passField.value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { loginStatus.textContent = "Enter a valid email address."; return; }
+    if (!(window.crypto && crypto.subtle)) { loginStatus.textContent = "This browser can't secure passwords here. Try another browser."; return; }
+    var users = loadUsers();
+    if (loginMode === "signup") {
+      if (users[email]) { loginStatus.textContent = "An account with this email already exists. Log in instead."; return; }
+      if (pw.length < 8) { loginStatus.textContent = "Use a password of at least 8 characters."; return; }
+      if (pw !== confirmField.value) { loginStatus.textContent = "The passwords don't match."; return; }
+      var salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+      hashPw(pw, salt).then(function (h) {
+        users[email] = { salt: salt, hash: h };
+        saveUsers(users);
+        finishLogin(email);
+      });
     } else {
-      loginStatus.textContent = "Incorrect email or password.";
+      var u = users[email];
+      if (!u) { loginStatus.textContent = "Incorrect email or password."; return; }
+      hashPw(pw, u.salt).then(function (h) {
+        if (h === u.hash) finishLogin(email);
+        else loginStatus.textContent = "Incorrect email or password.";
+      });
     }
   });
 
   logoutBtn.addEventListener("click", function () {
     clearAuth();
+    logCache = [];
     renderAvatar();
     loginDialog.close();
+    applyGate();
   });
 
-  renderStatus();
+  function isLoggedIn() { var a = loadAuth(); return !!(a && a.email); }
+  function applyGate() {
+    var locked = !isLoggedIn();
+    document.body.classList.toggle("locked", locked);
+    if (locked) {
+      passField.value = ""; confirmField.value = "";
+      setLoginMode("login");
+      showLoginView("form");
+      if (!loginDialog.open) loginDialog.showModal();
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }
+  loginDialog.addEventListener("cancel", function (e) { if (!isLoggedIn()) e.preventDefault(); });
+  loginDialog.addEventListener("close", function () { if (!isLoggedIn()) applyGate(); });
+
+  // ---- Login gate: connecting a device, checking out, booking a service and posting all require login first ----
+  function requireLogin(message) {
+    if (isLoggedIn()) return true;
+    applyGate();
+    loginStatus.textContent = message || "Please log in to continue.";
+    return false;
+  }
+
+  // ---- Shop: example catalog, organic + chemical fertilizers, seeds, kit supplies ----
+  var CART_KEY = "earth-pulse-cart-v1";
+  var ORDERS_KEY = "earth-pulse-orders-v1";
+  var PRODUCTS = [
+    { id: "oc1", name: "Vermicompost, 5 kg",        cat: "organic",  price: 299, desc: "Earthworm-processed compost that builds soil structure and feeds microbes slowly." },
+    { id: "oc2", name: "Neem Cake Fertilizer, 2 kg", cat: "organic",  price: 259, desc: "Slow-release nitrogen with natural pest-repelling properties." },
+    { id: "oc3", name: "Organic Compost Booster",    cat: "organic",  price: 349, desc: "Microbial inoculant that speeds up compost breakdown and nutrient release." },
+    { id: "ch1", name: "Urea (46% N), 1 kg",         cat: "chemical", price: 45,  desc: "Fast-acting nitrogen source for quick green-up." },
+    { id: "ch2", name: "DAP (18-46-0), 1 kg",        cat: "chemical", price: 60,  desc: "High-phosphorus starter fertilizer for root development." },
+    { id: "ch3", name: "NPK 19:19:19, 1 kg",         cat: "chemical", price: 85,  desc: "Balanced all-purpose feed for general crop maintenance." },
+    { id: "sd1", name: "Hybrid Tomato Seeds (50)",   cat: "seeds",    price: 120, desc: "High-yield hybrid variety suited to home and small-farm plots." },
+    { id: "sd2", name: "Wheat Seeds, 1 kg",          cat: "seeds",    price: 95,  desc: "Certified wheat seed for the rabi season." },
+    { id: "sd3", name: "Basmati Rice Seeds, 1 kg",   cat: "seeds",    price: 110, desc: "Aromatic long-grain variety for paddy fields." },
+    { id: "tl1", name: "Soil pH Test Strips (20)",   cat: "tools",    price: 149, desc: "Quick colorimetric strips for a fast pH check between kit readings." },
+    { id: "tl2", name: "Replacement Probe Tips (3)", cat: "tools",    price: 399, desc: "Spare steel prongs for your Earth Pulse probe." },
+    { id: "tl3", name: "Probe Carry Case",           cat: "tools",    price: 229, desc: "Padded case to protect your device between field visits." }
+  ];
+  var PRODUCTS_BY_ID = {};
+  PRODUCTS.forEach(function (p) { PRODUCTS_BY_ID[p.id] = p; });
+  var SHOP_CATS = [
+    { id: "all", label: "All" },
+    { id: "organic", label: "Organic fertilizer" },
+    { id: "chemical", label: "Chemical fertilizer" },
+    { id: "seeds", label: "Seeds" },
+    { id: "tools", label: "Tools & kit supplies" }
+  ];
+  var shopFilter = "all";
+
+  function loadCart() {
+    try {
+      var raw = localStorage.getItem(CART_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+  function saveCart(cart) {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+  }
+  function setQty(id, qty) {
+    var cart = loadCart();
+    if (qty <= 0) { delete cart[id]; } else { cart[id] = qty; }
+    saveCart(cart);
+    return cart;
+  }
+  function cartCount(cart) {
+    var n = 0;
+    Object.keys(cart).forEach(function (k) { n += cart[k]; });
+    return n;
+  }
+  function cartTotal(cart) {
+    var total = 0;
+    Object.keys(cart).forEach(function (k) { if (PRODUCTS_BY_ID[k]) total += PRODUCTS_BY_ID[k].price * cart[k]; });
+    return total;
+  }
+  function renderCartBadge() {
+    document.getElementById("cartBadge").textContent = String(cartCount(loadCart()));
+  }
+  function renderShopFilters() {
+    document.getElementById("shopFilters").innerHTML = SHOP_CATS.map(function (c) {
+      return '<button type="button" data-cat="' + c.id + '" aria-pressed="' + (c.id === shopFilter) + '">' + c.label + '</button>';
+    }).join("");
+    document.querySelectorAll("#shopFilters button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        shopFilter = btn.getAttribute("data-cat");
+        renderShopFilters();
+        renderProductGrid();
+      });
+    });
+  }
+  function renderProductGrid() {
+    var cart = loadCart();
+    var items = PRODUCTS.filter(function (p) { return shopFilter === "all" || p.cat === shopFilter; });
+    var catLabel = { organic: "Organic fertilizer", chemical: "Chemical fertilizer", seeds: "Seeds", tools: "Tools" };
+    document.getElementById("productGrid").innerHTML = items.map(function (p) {
+      var qty = cart[p.id] || 0;
+      var action = qty > 0
+        ? ('<div class="qty-stepper" data-qty-for="' + p.id + '">' +
+            '<button type="button" data-step="-1">−</button>' +
+            '<span class="qty-val">' + qty + '</span>' +
+            '<button type="button" data-step="1">+</button></div>')
+        : ('<button type="button" class="btn btn-primary" data-add="' + p.id + '">Add to cart</button>');
+      return (
+        '<div class="product-card">' +
+          '<span class="cat-tag ' + p.cat + '">' + catLabel[p.cat] + '</span>' +
+          '<h4>' + escapeHtml(p.name) + '</h4>' +
+          '<p class="desc">' + escapeHtml(p.desc) + '</p>' +
+          '<div class="price-row"><span class="price">₹' + p.price + '</span>' + action + '</div>' +
+        '</div>'
+      );
+    }).join("");
+    document.querySelectorAll("#productGrid [data-add]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-add");
+        var cart = loadCart();
+        setQty(id, (cart[id] || 0) + 1);
+        renderProductGrid();
+        renderCartBadge();
+      });
+    });
+    document.querySelectorAll("#productGrid [data-qty-for]").forEach(function (wrap) {
+      var id = wrap.getAttribute("data-qty-for");
+      wrap.querySelectorAll("button[data-step]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var cart = loadCart();
+          var step = parseInt(btn.getAttribute("data-step"), 10);
+          setQty(id, (cart[id] || 0) + step);
+          renderProductGrid();
+          renderCartBadge();
+          renderCartDialog();
+        });
+      });
+    });
+  }
+
+  // ---- Cart & checkout ----
+  var cartDialog = document.getElementById("cartDialog");
+  var checkoutDialog = document.getElementById("checkoutDialog");
+  function renderCartDialog() {
+    var cart = loadCart();
+    var ids = Object.keys(cart).filter(function (id) { return cart[id] > 0 && PRODUCTS_BY_ID[id]; });
+    var list = document.getElementById("cartItemsList");
+    var summary = document.getElementById("cartSummary");
+    var checkoutBtn = document.getElementById("checkoutBtn");
+    if (!ids.length) {
+      list.innerHTML = '<p class="cart-empty">Your cart is empty — add something from the shop.</p>';
+      summary.hidden = true;
+      checkoutBtn.disabled = true;
+      return;
+    }
+    checkoutBtn.disabled = false;
+    list.innerHTML = ids.map(function (id) {
+      var p = PRODUCTS_BY_ID[id];
+      var qty = cart[id];
+      return (
+        '<div class="cart-item">' +
+          '<div class="ci-info"><div class="ci-name">' + escapeHtml(p.name) + '</div>' +
+          '<div class="ci-price">₹' + p.price + ' × ' + qty + ' = ₹' + (p.price * qty) + '</div></div>' +
+          '<div class="qty-stepper" data-qty-for="' + id + '">' +
+            '<button type="button" data-step="-1">−</button>' +
+            '<span class="qty-val">' + qty + '</span>' +
+            '<button type="button" data-step="1">+</button>' +
+          '</div>' +
+          '<button type="button" class="ci-remove" data-remove="' + id + '">Remove</button>' +
+        '</div>'
+      );
+    }).join("");
+    summary.hidden = false;
+    summary.innerHTML = "<span>Total</span><span>₹" + cartTotal(cart) + "</span>";
+    list.querySelectorAll("[data-qty-for] button[data-step]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.parentElement.getAttribute("data-qty-for");
+        var step = parseInt(btn.getAttribute("data-step"), 10);
+        setQty(id, (loadCart()[id] || 0) + step);
+        renderCartDialog();
+        renderProductGrid();
+        renderCartBadge();
+      });
+    });
+    list.querySelectorAll("[data-remove]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setQty(btn.getAttribute("data-remove"), 0);
+        renderCartDialog();
+        renderProductGrid();
+        renderCartBadge();
+      });
+    });
+  }
+  document.getElementById("cartBtn").addEventListener("click", function () {
+    renderCartDialog();
+    cartDialog.showModal();
+  });
+  document.getElementById("closeCartModal").addEventListener("click", function () { cartDialog.close(); });
+  document.getElementById("continueShoppingBtn").addEventListener("click", function () { cartDialog.close(); });
+  document.getElementById("checkoutBtn").addEventListener("click", function () {
+    var cart = loadCart();
+    if (!cartCount(cart)) return;
+    if (!requireLogin("Log in to check out.")) return;
+    cartDialog.close();
+    document.getElementById("checkoutTotal").textContent = "Total: ₹" + cartTotal(cart);
+    checkoutDialog.showModal();
+  });
+  document.getElementById("closeCheckoutModal").addEventListener("click", function () { checkoutDialog.close(); });
+  document.getElementById("backToCartBtn").addEventListener("click", function () {
+    checkoutDialog.close();
+    renderCartDialog();
+    cartDialog.showModal();
+  });
+
+  function loadOrders() {
+    try {
+      var raw = localStorage.getItem(ORDERS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+  function saveOrders(arr) {
+    try { localStorage.setItem(ORDERS_KEY, JSON.stringify(arr.slice(0, 20))); } catch (e) {}
+  }
+  function randomOrderId() {
+    return "ORD-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+  }
+  function renderOrders() {
+    var list = loadOrders();
+    var el = document.getElementById("orderList");
+    if (!list.length) {
+      el.innerHTML = '<p class="order-empty">No orders yet — place a demo order from your cart.</p>';
+      return;
+    }
+    el.innerHTML = list.map(function (o) {
+      return (
+        '<div class="order-item">' +
+          '<div class="o-id">' + o.id + ' — ₹' + o.total + '</div>' +
+          '<div class="o-sub">' + o.itemCount + ' item' + (o.itemCount === 1 ? "" : "s") + ' · ' + escapeHtml(o.payment) + ' · placed ' + o.when + '</div>' +
+        '</div>'
+      );
+    }).join("");
+  }
+  function showShopStatus(msg) {
+    var el = document.getElementById("shopStatus");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(function () { el.classList.remove("show"); }, 4000);
+  }
+  document.getElementById("checkoutForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var cart = loadCart();
+    var ids = Object.keys(cart).filter(function (id) { return cart[id] > 0 && PRODUCTS_BY_ID[id]; });
+    if (!ids.length) return;
+    var itemCount = cartCount(cart);
+    var total = cartTotal(cart);
+    var payment = document.getElementById("checkoutPayment").value;
+    var order = {
+      id: randomOrderId(),
+      itemCount: itemCount,
+      total: total,
+      payment: payment,
+      when: new Date().toLocaleString()
+    };
+    var orders = loadOrders();
+    orders.unshift(order);
+    saveOrders(orders);
+    saveCart({});
+    renderOrders();
+    renderProductGrid();
+    renderCartBadge();
+    document.getElementById("checkoutForm").reset();
+    checkoutDialog.close();
+    showShopStatus("Order " + order.id + " placed! Demo checkout — no real payment was taken.");
+  });
+
+  // ---- Maintenance: book a service for the kit ----
+  var BOOKINGS_KEY = "earth-pulse-bookings-v1";
+  function loadBookings() {
+    try {
+      var raw = localStorage.getItem(BOOKINGS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+  function saveBookings(arr) {
+    try { localStorage.setItem(BOOKINGS_KEY, JSON.stringify(arr.slice(0, 20))); } catch (e) {}
+  }
+  function randomBookingId() {
+    return "SVC-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+  }
+  function renderBookings() {
+    var list = loadBookings();
+    var el = document.getElementById("bookingList");
+    if (!list.length) {
+      el.innerHTML = '<p class="booking-empty">No bookings yet — fill in the form to schedule a visit.</p>';
+      return;
+    }
+    el.innerHTML = list.map(function (b) {
+      return (
+        '<div class="booking-item">' +
+          '<div class="b-id">' + b.id + ' — ' + escapeHtml(b.service) + '</div>' +
+          '<div class="b-sub">' + escapeHtml(b.name) + ' · preferred ' + escapeHtml(b.date || "no date given") + ' · booked ' + b.when + '</div>' +
+        '</div>'
+      );
+    }).join("");
+  }
+  document.getElementById("maintForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!requireLogin("Log in to book a service.")) return;
+    var name = document.getElementById("maintName").value.trim() || "Guest";
+    var date = document.getElementById("maintDate").value;
+    var service = document.getElementById("maintService").value;
+    var booking = {
+      id: randomBookingId(),
+      name: name,
+      date: date,
+      service: service,
+      when: new Date().toLocaleString()
+    };
+    var list = loadBookings();
+    list.unshift(booking);
+    saveBookings(list);
+    renderBookings();
+    document.getElementById("maintForm").reset();
+  });
+
+  // ---- Community: X/Twitter-style feed. Example posts plus anything a viewer adds (this browser only) ----
+  var COMMUNITY_KEY = "earth-pulse-community-v2";
+  var AVATAR_COLORS = ["#4a7c59", "#b5651d", "#3d6b8f", "#8a4f7d", "#c0552e", "#2f7a63", "#6b5b95"];
+  function avatarColor(name) {
+    var sum = 0;
+    for (var i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+    return AVATAR_COLORS[sum % AVATAR_COLORS.length];
+  }
+  function initialsFor(name) {
+    var parts = name.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "?";
+    return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+  }
+  function handleFor(name) {
+    var slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+    return "@" + (slug || "grower");
+  }
+  function timeAgo(ms) {
+    var diff = Math.max(0, Date.now() - ms);
+    var m = Math.floor(diff / 60000);
+    if (m < 1) return "now";
+    if (m < 60) return m + "m";
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + "h";
+    var d = Math.floor(h / 24);
+    if (d < 7) return d + "d";
+    return Math.floor(d / 7) + "w";
+  }
+  function defaultCommunityPosts() {
+    var now = Date.now();
+    return [
+      { id: "seed1", name: "Priya K.", tag: "Example post", body: "Switched to checking moisture every morning before watering — cut my water use noticeably over a month.", time: now - 3 * 3600000, likes: 14, liked: false, replies: [{ name: "Rohit M.", body: "Doing this too, big difference on the tomato bed.", time: now - 2 * 3600000 }] },
+      { id: "seed2", name: "Rohit M.", tag: "Example post", body: "If your pH keeps drifting low, a light lime application beats guessing — worked well on my tomato bed.", time: now - 26 * 3600000, likes: 9, liked: false, replies: [] },
+      { id: "seed3", name: "Meera S.", tag: "Example post", body: "Anyone else find the micronutrient readings (Zn, B) swing a lot right after rain? Curious how others handle it.", time: now - 2 * 86400000, likes: 5, liked: false, replies: [] }
+    ];
+  }
+  function loadCommunityPosts() {
+    try {
+      var raw = localStorage.getItem(COMMUNITY_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    var seeded = defaultCommunityPosts();
+    saveCommunityPosts(seeded);
+    return seeded;
+  }
+  function saveCommunityPosts(arr) {
+    try { localStorage.setItem(COMMUNITY_KEY, JSON.stringify(arr.slice(0, 80))); } catch (e) {}
+  }
+  function renderCommunity() {
+    var posts = loadCommunityPosts();
+    document.getElementById("communityFeed").innerHTML = posts.map(function (p) {
+      var replies = (p.replies || []).map(function (r) {
+        return (
+          '<div class="cp-reply">' +
+            '<div class="cp-avatar sm" style="background:' + avatarColor(r.name) + '">' + escapeHtml(initialsFor(r.name)) + '</div>' +
+            '<div class="cp-reply-body"><span class="cp-reply-name">' + escapeHtml(r.name) + '</span>' + escapeHtml(r.body) + '</div>' +
+          '</div>'
+        );
+      }).join("");
+      return (
+        '<div class="community-post" data-post-id="' + p.id + '">' +
+          '<div class="cp-avatar" style="background:' + avatarColor(p.name) + '">' + escapeHtml(initialsFor(p.name)) + '</div>' +
+          '<div class="cp-main">' +
+            '<div class="cp-head"><span class="cp-name">' + escapeHtml(p.name) + '</span>' +
+            '<span class="cp-handle">' + escapeHtml(handleFor(p.name)) + '</span>' +
+            '<span class="cp-time">· ' + timeAgo(p.time) + '</span>' +
+            (p.tag ? '<span class="cp-tag">' + escapeHtml(p.tag) + '</span>' : '') + '</div>' +
+            '<div class="cp-body">' + escapeHtml(p.body) + '</div>' +
+            '<div class="cp-actions">' +
+              '<button type="button" class="cp-action' + (p.liked ? ' liked' : '') + '" data-like="' + p.id + '">' +
+                '<span class="icon">' + (p.liked ? "♥" : "♡") + '</span> <span class="like-count">' + (p.likes || 0) + '</span>' +
+              '</button>' +
+              '<button type="button" class="cp-action" data-reply="' + p.id + '"><span class="icon">💬</span> ' + ((p.replies || []).length || "") + '</button>' +
+            '</div>' +
+            (replies ? '<div class="cp-replies">' + replies + '</div>' : '') +
+            '<div class="cp-reply-box" id="replyBox-' + p.id + '" hidden>' +
+              '<div class="cp-avatar sm" id="replyAvatar-' + p.id + '">?</div>' +
+              '<textarea placeholder="Post a reply" data-reply-input="' + p.id + '"></textarea>' +
+              '<button type="button" class="btn btn-primary" data-reply-submit="' + p.id + '">Reply</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    document.querySelectorAll("[data-like]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-like");
+        var posts = loadCommunityPosts();
+        var post = posts.filter(function (p) { return p.id === id; })[0];
+        if (!post) return;
+        post.liked = !post.liked;
+        post.likes = (post.likes || 0) + (post.liked ? 1 : -1);
+        saveCommunityPosts(posts);
+        renderCommunity();
+      });
+    });
+    document.querySelectorAll("[data-reply]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-reply");
+        var box = document.getElementById("replyBox-" + id);
+        box.hidden = !box.hidden;
+        if (!box.hidden) {
+          var name = document.getElementById("communityNameField").value.trim() || "Anonymous grower";
+          document.getElementById("replyAvatar-" + id).style.background = avatarColor(name);
+          document.getElementById("replyAvatar-" + id).textContent = initialsFor(name);
+        }
+      });
+    });
+    document.querySelectorAll("[data-reply-submit]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-reply-submit");
+        var textarea = document.querySelector('[data-reply-input="' + id + '"]');
+        var body = textarea.value.trim();
+        if (!body) return;
+        if (!requireLogin("Log in to reply.")) return;
+        var name = document.getElementById("communityNameField").value.trim() || "Anonymous grower";
+        var posts = loadCommunityPosts();
+        var post = posts.filter(function (p) { return p.id === id; })[0];
+        if (!post) return;
+        post.replies = post.replies || [];
+        post.replies.push({ name: name, body: body, time: Date.now() });
+        saveCommunityPosts(posts);
+        renderCommunity();
+      });
+    });
+  }
+  function updateComposerAvatar() {
+    var name = document.getElementById("communityNameField").value.trim() || "?";
+    var el = document.getElementById("composerAvatar");
+    el.style.background = avatarColor(name);
+    el.textContent = initialsFor(name);
+  }
+  document.getElementById("communityNameField").addEventListener("input", updateComposerAvatar);
+  var communityMessageField = document.getElementById("communityMessageField");
+  var charCountEl = document.getElementById("charCount");
+  var communityPostBtn = document.getElementById("communityPostBtn");
+  function updateCharCount() {
+    var remaining = 280 - communityMessageField.value.length;
+    charCountEl.textContent = String(remaining);
+    charCountEl.classList.toggle("over", remaining < 0);
+    communityPostBtn.disabled = communityMessageField.value.trim().length === 0 || remaining < 0;
+  }
+  communityMessageField.addEventListener("input", updateCharCount);
+  document.getElementById("communityForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nameField = document.getElementById("communityNameField");
+    var name = nameField.value.trim() || "Anonymous grower";
+    var body = communityMessageField.value.trim();
+    if (!body || body.length > 280) return;
+    if (!requireLogin("Log in to post.")) return;
+    var posts = loadCommunityPosts();
+    posts.unshift({ id: "u" + Date.now() + Math.random().toString(36).slice(2, 6), name: name, tag: "You · this browser", body: body, time: Date.now(), likes: 0, liked: false, replies: [] });
+    saveCommunityPosts(posts);
+    renderCommunity();
+    communityMessageField.value = "";
+    updateCharCount();
+  });
+
+  // ---- AI capability: powers the assistant chat and the crop-suggestion tool ----
+  var sampleCap = null;
+  (function initSample() {
+    if (!(window.claude && typeof window.claude.use === "function")) return;
+    window.claude.use("sample").then(function (cap) { sampleCap = cap; }).catch(function () { sampleCap = null; });
+  })();
+
+  // ---- AI assistant: a chat that helps the viewer use the app ----
+  var aiAssistantDialog = document.getElementById("aiAssistantDialog");
+  var aiAssistantFab = document.getElementById("aiAssistantFab");
+  var aiChatLog = document.getElementById("aiChatLog");
+  var aiChatForm = document.getElementById("aiChatForm");
+  var aiChatInput = document.getElementById("aiChatInput");
+  var aiChatSendBtn = document.getElementById("aiChatSendBtn");
+  var assistantHistory = [];
+  var ASSISTANT_INSTRUCTIONS = "You are the in-app AI assistant for Earth Pulse, a soil-monitoring app. You help the viewer use the app: connecting a soil probe device, reading the Dashboard page (parameter tiles, the health chart, improvement tips), using the Shop (fertilizers, seeds, kit supplies, cart, checkout), booking a Maintenance visit, using the Community feed, the Log page of saved readings, and logging in with email and password. Keep answers short, friendly, and practical. You can also answer general soil, fertilizer and gardening questions. If you don't know something app-specific, say so plainly.";
+
+  function appendAiBubble(role, text) {
+    var div = document.createElement("div");
+    div.className = "ai-bubble " + role;
+    div.textContent = text;
+    aiChatLog.appendChild(div);
+    aiChatLog.scrollTop = aiChatLog.scrollHeight;
+    return div;
+  }
+  function openAiAssistant() {
+    if (!aiChatLog.children.length) {
+      appendAiBubble("assistant", "Hi! I'm the Earth Pulse assistant. Ask me how to connect your device, read your soil status, use the shop, or anything else about the app.");
+    }
+    aiAssistantDialog.showModal();
+    aiChatInput.focus();
+  }
+  aiAssistantFab.addEventListener("click", openAiAssistant);
+  document.getElementById("closeAiAssistantModal").addEventListener("click", function () { aiAssistantDialog.close(); });
+  aiChatInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); aiChatForm.requestSubmit(); }
+  });
+  aiChatForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = aiChatInput.value.trim();
+    if (!text) return;
+    aiChatInput.value = "";
+    appendAiBubble("user", text);
+    aiChatSendBtn.disabled = true;
+    var thinking = appendAiBubble("assistant", "…");
+    if (!sampleCap) {
+      thinking.textContent = "The AI assistant isn't available in this view right now.";
+      aiChatSendBtn.disabled = false;
+      return;
+    }
+    var input = assistantHistory.length === 0
+      ? [{ role: "user", content: ASSISTANT_INSTRUCTIONS + "\n\nViewer question: " + text }]
+      : assistantHistory.concat([{ role: "user", content: text }]);
+    assistantHistory.push({ role: "user", content: text });
+    sampleCap(input).then(function (res) {
+      thinking.textContent = res.text;
+      assistantHistory.push({ role: "assistant", content: res.text });
+      aiChatSendBtn.disabled = false;
+      aiChatLog.scrollTop = aiChatLog.scrollHeight;
+    }).catch(function (err) {
+      thinking.textContent = "Sorry, I couldn't answer that just now" + (err && err.code ? " (" + err.code + ")" : "") + ".";
+      aiChatSendBtn.disabled = false;
+    });
+  });
+
+  // ---- AI crop suggestions: suggests crops/plants suited to the latest soil reading ----
+  document.getElementById("suggestCropsBtn").addEventListener("click", function () {
+    var btn = this;
+    var panel = document.getElementById("cropSuggestPanel");
+    panel.hidden = false;
+    if (!sampleCap) {
+      panel.innerHTML = '<p class="booking-empty">The crop-suggestion AI isn\'t available in this view right now.</p>';
+      return;
+    }
+    btn.disabled = true;
+    var originalLabel = btn.textContent;
+    btn.textContent = "Thinking…";
+    panel.innerHTML = '<p class="booking-empty">Analyzing your soil reading…</p>';
+    var real = loadLatest();
+    var entry = real || sampleEntry;
+    var crop = CROPS[entry.crop] || CROPS.general;
+    var lines = ALL_KEYS.map(function (k) {
+      var meta = PARAM_META[k];
+      return meta.label + ": " + fmtVal(entry[k]) + (meta.unit ? " " + meta.unit : "");
+    }).join("; ");
+    var prompt = "Here is a soil test reading — " + lines + ". The field is currently set up for: " + crop.label +
+      ". Suggest 4 to 6 crops or plants well suited to this soil profile. Respond with ONLY valid JSON: an array of objects, each shaped {\"crop\": string, \"reason\": string}, where reason is one concise sentence referencing the relevant nutrient or pH levels. No other text.";
+    sampleCap.json([{ role: "user", content: prompt }]).then(function (items) {
+      if (!Array.isArray(items) || !items.length) throw new Error("empty");
+      panel.innerHTML = items.map(function (it) {
+        return (
+          '<div class="improve-item"><div class="improve-title"><span class="dot" style="background:var(--good)"></span>' +
+          '<span>' + escapeHtml(String(it.crop || "")) + '</span></div>' +
+          '<p style="margin:0;font-size:0.84rem;color:var(--ink-dim)">' + escapeHtml(String(it.reason || "")) + '</p></div>'
+        );
+      }).join("");
+    }).catch(function () {
+      panel.innerHTML = '<p class="booking-empty">Couldn\'t get crop suggestions just now — try again in a moment.</p>';
+    }).finally(function () {
+      btn.disabled = false;
+      btn.textContent = originalLabel;
+    });
+  });
+
+  initLogStore();
   renderReviews();
   renderAvatar();
+  renderShopFilters();
+  renderProductGrid();
+  renderCartBadge();
+  renderOrders();
+  renderBookings();
+  renderCommunity();
+  updateComposerAvatar();
+  updateCharCount();
+  applyGate();
 })();
 </script>
+
+
+</body>
+</html>
